@@ -96,8 +96,8 @@ The following roles are considered in the initial analysis:
 
 | ID | User Story | Priority |
 |---|---|---|
-| US-020 | As an invoice preparer, I want to prepare an invoice using customer and project information so that invoice data is consistent. | Must |
-| US-021 | As an invoice preparer, I want to prepare a progressive invoice based on the relevant work statement so that completed work can be billed. | Must |
+| US-020 | As an invoice preparer, I want to prepare and save an invoice draft using customer and project information so that invoice data is consistent and can be completed before submission. | Must |
+| US-021 | As an invoice preparer, I want to prepare a progressive invoice based on the relevant work statement so that completed work can be billed without invoicing the same completed work more than once. | Must |
 | US-022 | As an invoice preparer, I want to consult the contract and advance information associated with a project so that the invoice reflects the applicable business rules. | Must |
 | US-023 | As an invoice preparer, I want to prepare a final invoice so that the invoicing process can be completed when appropriate. | Must |
 | US-024 | As an authorized user, I want to generate a printable invoice document so that it can be signed and stamped through the company's existing process. | Must |

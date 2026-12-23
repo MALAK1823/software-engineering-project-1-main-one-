@@ -186,19 +186,40 @@ Example:
 
 ## 8. Invoice Preparation and Generation
 
-### US-020 — Prepare invoice
+### US-020 - Prepare and save invoice draft
 
 - Given that the relevant customer and project information exists,
-- When an authorized invoice preparer creates an invoice,
-- Then the system allows the preparer to enter the required invoice information.
-- The system must validate mandatory fields before submission.
+- When an authorized invoice preparer creates an invoice and saves it as a draft before submission,
+- Then the system preserves the entered invoice information so the draft can be completed later.
+- Draft saving is distinct from submission: saving a draft does not mean the invoice has been submitted for validation.
 
-### US-021 — Prepare progressive invoice
+- Given that a saved invoice draft exists,
+- When an authorized preparer reopens the draft,
+- Then the previously entered information is available and the preparer can continue preparation.
+
+- Given that an invoice draft is being submitted for validation,
+- When the preparer requests submission,
+- Then the system validates the mandatory fields required for submission before allowing submission.
+- Mandatory fields/conditions for saving drafts (if any), draft retention, and permissions to edit/delete other users' drafts are not assumed and must be confirmed by BK FIRE where applicable.
+
+### US-021 - Prepare progressive invoice without duplicate invoicing
 
 - Given that an eligible work statement exists,
 - When an authorized invoice preparer prepares a progressive invoice,
 - Then the invoice is associated with the correct project and supporting work statement.
 - Calculations must follow the business rules confirmed by BK FIRE.
+
+- Given that previously invoiced work or amounts exist for the relevant project/contract context,
+- When the preparer prepares or validates a progressive invoice,
+- Then the system checks the previously invoiced work/amounts against the work/amounts being invoiced and prevents duplicate billing of the same completed work according to the business rule confirmed by BK FIRE.
+- This check must not be reduced to merely displaying previously invoiced amounts; it must produce a validation/control outcome.
+
+- Given that an attempted progressive invoice would duplicate previously invoiced work or amounts,
+- When the system performs the duplicate-invoicing check,
+- Then the system provides a clear validation/control outcome that identifies the duplication issue sufficiently for the preparer to understand what needs review.
+- The system's subsequent handling (for example blocking, warning, correction flow, or an authorized exception) must follow the business rule confirmed by BK FIRE; no specific handling is assumed.
+
+- **Dependencies for final acceptance (BK FIRE confirmation required):** what constitutes "same completed work" (e.g., work statement/amount/quantity/milestone basis), the calculation/allocation method, and the permitted handling when duplication is detected (e.g., block/correction flow/exception rules). No hard-stop vs. override behavior or exception permissions are assumed.
 
 ### US-022 — Consider contract and advance information
 
@@ -207,12 +228,13 @@ Example:
 - Then the relevant information is available for invoice preparation.
 - Any automatic calculation must use confirmed business rules.
 
-### US-023 — Prepare final invoice
+### US-023 - Prepare final invoice
 
 - Given that a project has reached the conditions required for final invoicing,
 - When an authorized preparer creates a final invoice,
 - Then the system prepares the invoice using the applicable project and contract information.
 - The conditions for final invoicing must follow confirmed BK FIRE rules.
+- Previously invoiced progressive amounts/work must be considered so that the final invoice does not duplicate work already invoiced; the applicable control follows the confirmed BK FIRE business rule (see US-021 dependency).
 
 ### US-024 — Generate printable invoice
 
