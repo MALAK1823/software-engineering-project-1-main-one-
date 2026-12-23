@@ -38,7 +38,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 1 — Authentication and User Management
 
-**Related requirements:** FR-01, FR-02
+**Related requirements:** FR-14, FR-15 (FR-14: user accounts/permissions/settings; FR-15: authentication and security)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -50,7 +50,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 2 — Customer Management
 
-**Related requirements:** FR-03
+**Related requirements:** FR-02 (Customer records); secondary: FR-13 for global search/navigation
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -61,7 +61,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 3 — Project and Contract Management
 
-**Related requirements:** FR-04
+**Related requirements:** FR-03 (Projects, contracts and progress)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -72,7 +72,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 4 — Work Progress and Situations
 
-**Related requirements:** FR-05
+**Related requirements:** FR-03, FR-05 (FR-03: progress status/project tracking; FR-05: work statements/attachements and progressive invoicing inputs)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -82,7 +82,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 5 — Advance Management
 
-**Related requirements:** FR-06
+**Related requirements:** FR-04 (Advances and recovery)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -92,7 +92,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 6 — Invoice Preparation and Generation
 
-**Related requirements:** FR-07, FR-08, FR-10
+**Related requirements:** FR-05, FR-06 (FR-05: progressive/final invoicing and advance deduction; FR-06: invoice creation/generation/PDF); secondary: FR-04 contract/advance information
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -104,7 +104,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 7 — Invoice Validation Workflow
 
-**Related requirements:** FR-09
+**Related requirements:** FR-07 (Invoice validation and approval workflow); secondary: FR-11 for workflow notifications
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -116,7 +116,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 8 — Payment Tracking
 
-**Related requirements:** FR-11
+**Related requirements:** FR-08 (Payment recording and outstanding balances)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -126,7 +126,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 9 — Credit Notes and Corrections
 
-**Related requirements:** FR-12
+**Related requirements:** FR-09 (Credit notes and corrections)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -135,7 +135,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 10 — Document Management
 
-**Related requirements:** FR-13
+**Related requirements:** FR-10 (Documents and archiving); secondary: FR-03 project-associated documents
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -144,7 +144,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 11 — Notifications and Reminders
 
-**Related requirements:** FR-14
+**Related requirements:** FR-11 (Notifications and reminders)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -154,7 +154,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 12 — Dashboard, Reports and Search
 
-**Related requirements:** FR-15
+**Related requirements:** FR-01, FR-12, FR-13 (FR-01: dashboard/financial overview; FR-12: reports/analysis/exports; FR-13: search and navigation)
 
 | ID | User Story | Priority |
 |---|---|---|
@@ -165,7 +165,7 @@ The following roles are considered in the initial analysis:
 
 ### Epic 13 — Audit and Traceability
 
-**Related requirements:** Cross-cutting requirements in `REQUIREMENTS.md`
+**Related requirements:** FR-14, FR-15 (FR-14: permissions/settings enforcement; FR-15: history/security/traceability); secondary: cross-cutting requirements in `REQUIREMENTS.md` §5
 
 | ID | User Story | Priority |
 |---|---|---|
