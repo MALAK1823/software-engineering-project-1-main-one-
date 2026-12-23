@@ -148,7 +148,7 @@ In addition to the general criteria, certain features require specific verificat
 | Advance management | Financial values follow confirmed BK FIRE business rules. |
 | Invoice preparation | Invoice data follows confirmed requirements and calculations. |
 | Invoice approval | Only authorized users can approve or reject invoices. |
-| Invoice issuance | Issuance follows the confirmed workflow and numbering rules. |
+| Invoice issuance | Issuance follows the confirmed workflow and numbering rules (high-level requirement: unique/approved numbering convention; detailed numbering rules pending BK FIRE validation per BR-INV-03). |
 | Payment tracking | Payments are correctly associated with invoices and relevant actions are traceable. |
 | Financial reporting | Displayed values are consistent with stored data and confirmed calculation rules. |
 | Document management | Document access and storage respect authorization requirements. |
@@ -161,7 +161,7 @@ In particular:
 
 - [ ] Tax calculations follow rules confirmed by BK FIRE.
 - [ ] Advance recovery calculations follow confirmed business rules.
-- [ ] Invoice numbering follows confirmed requirements.
+- [ ] Invoice numbering follows the confirmed high-level requirement (unique and approved numbering convention); detailed numbering rules remain pending BK FIRE validation per BR-INV-03, and any story dependent on unconfirmed critical numbering rules remains blocked/pending business validation.
 - [ ] Retention and deduction calculations follow confirmed requirements.
 - [ ] Approval and issuance workflows follow confirmed company procedures.
 - [ ] Relevant financial calculations have been verified.

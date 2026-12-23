@@ -147,9 +147,51 @@ Invoices must contain the customer, project and financial information required b
 
 ### BR-INV-03 — Invoice numbering
 
-Invoice numbering must follow a unique and approved numbering convention.
+**Confirmed high-level requirement (BK FIRE validated at requirement level):**
+- Invoice numbering must follow a unique and approved numbering convention.
 
-**Status:** To be confirmed.
+**Status:** Partially defined — high-level requirement confirmed; detailed numbering rules pending BK FIRE validation.
+
+#### Proposed design (Proposed — pending BK FIRE validation)
+
+The following structure is proposed to guide future clarification and acceptance-criteria preparation. It does **not** represent BK FIRE approval and does **not** define final business rules.
+
+1. **Number uniqueness (Proposed — pending BK FIRE validation)**
+   - Confirmed high-level requirement (above): invoice numbering follows a unique and approved numbering convention.
+   - Proposed system behavior (pending BK FIRE validation): each issued/official invoice number should be unique within the numbering scope approved by BK FIRE; the system should prevent duplicate assignment of the same official invoice number within that approved scope.
+   - Uniqueness scope (global, yearly, by invoice type, by series, or other) is TBD — pending BK FIRE validation; no global uniqueness or specific scope is assumed.
+
+2. **Configurable numbering format (Proposed — pending BK FIRE validation)**
+   - The numbering convention/format must be configurable to match the convention approved by BK FIRE.
+   - Format components (prefix/suffix, year/date, sequence digits, type/series code, separators) are TBD — pending BK FIRE validation.
+   - No numbering format is assumed or implemented by this document.
+
+3. **Configurable sequence scope (Proposed — pending BK FIRE validation)**
+   - Sequence scope and reset behavior must be configurable/definable according to BK FIRE's approved rule.
+   - Sequence scope (global/annual/per type/per series/other), reset timing, and starting point are TBD — pending BK FIRE validation.
+
+4. **Number assignment timing (Proposed — pending BK FIRE validation)**
+   - The business event that assigns the official invoice number must be defined by BK FIRE (e.g., draft creation, submission, approval, issuance/PDF generation, or another event — **no option assumed**).
+   - Until that rule is confirmed, acceptance criteria may only require traceable handling of number assignment as a pending decision.
+   - Whether drafts may exist without an official number is TBD — pending BK FIRE validation.
+
+5. **Cancellation and void handling (Proposed — pending BK FIRE validation)**
+   - Handling of rejected, cancelled, or voided invoices must preserve audit traceability and follow the BK FIRE-approved rule.
+   - Whether a number is retained, marked void/cancelled, or may ever be reused is TBD — pending BK FIRE validation (no reuse policy assumed).
+   - The distinction between internal rejection before official issuance and cancellation/void after issuance is TBD — pending BK FIRE validation.
+
+6. **Credit-note numbering and references (Proposed — pending BK FIRE validation)**
+   - Interview evidence (reported, not a formally approved detailed rule): BK FIRE indicated that corrections/cancellations are handled via a credit note (*facture d'avoir*) and that a new invoice can then be prepared if needed.
+   - Proposed system behavior (pending BK FIRE validation): credit notes may have an identifiable numbering/reference treatment approved by BK FIRE; where applicable, a credit note may carry a traceable reference/link to the original invoice.
+   - Whether a reference/link is mandatory, and its exact fields/format, are TBD — pending BK FIRE validation.
+   - Whether credit notes use a separate sequence or the same sequence as invoices is TBD — pending BK FIRE validation.
+
+7. **Fatora migration/continuity (Proposed — pending BK FIRE validation)**
+   - The relationship between Facturo numbering and existing Fatora numbering must follow the decision confirmed by BK FIRE (replace/coexist/import-export/other — see BR-EXT-01).
+   - Continuation of existing sequences, starting number, and import/preservation of historical invoice numbers are TBD — pending BK FIRE validation.
+   - No migration or continuity behavior is assumed.
+
+**Evidence/decision dependency:** Final acceptance of numbering behavior requires BK FIRE confirmation of the above TBD items and evidence (e.g., approved convention, redacted invoice/credit-note example, Fatora continuity decision).
 
 ### BR-INV-04 — Invoice calculations
 
@@ -168,6 +210,13 @@ Applicable taxes, stamp duty and other mandatory financial information must be h
 An invoice document must be printable and suitable for the company's signature and stamp process.
 
 **Status:** Confirmed at the general requirement level.
+
+#### Clarification — Configurable invoice templates (FR-06) — Pending BK FIRE clarification
+
+- **Confirmed/existing requirement:** printable invoice output suitable for BK FIRE's usual signature and stamp process is part of the existing requirement (FR-06, US-024, BR-INV-06).
+- **Undefined:** the meaning and scope of "configurable invoice templates" (FR-06) remain undefined.
+- **Pending BK FIRE clarification:** which elements (if any) must be configurable, whether progressive/final/credit-note documents require different templates, who is authorized to configure templates, and what configuration workflow is required.
+- **Not an approved business rule:** a single standard template is a possible implementation option, not an approved business rule. Additional template-configurability behavior/acceptance criteria must be defined only after BK FIRE clarification.
 
 ### BR-INV-07 — Invoice corrections
 

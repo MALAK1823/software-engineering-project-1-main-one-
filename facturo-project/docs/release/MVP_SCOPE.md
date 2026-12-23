@@ -175,7 +175,7 @@ The following decisions may affect implementation and final MVP acceptance:
 - Document storage, hosting and backup requirements.
 - Notification requirements and communication channels.
 
-These decisions must be recorded and tracked in the relevant project documents, particularly `BUSINESS_RULES.md`, `PERMISSION_MATRIX.md` and `OUTSTANDING_DECISIONS.md`.
+These decisions must be recorded and tracked in the relevant project documents, particularly `BUSINESS_RULES.md`, `PERMISSION_MATRIX.md`, and the open-decision sections in `REQUIREMENTS_TRACEABILITY.md` (§5) / `REQUIREMENTS.md` (§6.2). (`OUTSTANDING_DECISIONS.md` may be created later as a dedicated consolidated register; no such file exists yet in `facturo-project/docs/`.)
 
 ---
 

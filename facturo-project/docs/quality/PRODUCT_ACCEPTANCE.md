@@ -207,8 +207,8 @@ Minor improvements that do not violate acceptance criteria may be recorded as fu
 | USER_STORIES.md | Defines user needs and expected functionality. |
 | ACCEPTANCE_CRITERIA.md | Defines the conditions for each user story. |
 | DEFINITION_OF_DONE.md | Defines the team's completion standard. |
-| PRODUCT_BACKLOG.md | Records and prioritizes product work. |
-| DECISION_LOG.md | Records important product and business decisions. |
+| PRODUCT_BACKLOG.md (or canonical backlog baseline: `../backlog/USER_STORIES.md` + `../backlog/PRIORITIZATION.md`) | Records and prioritizes product work. |
+| DECISION_LOG.md (to be created) | Records important product and business decisions. |
 | PERMISSION_MATRIX.md | Documents access-control requirements. |
 
 ## 9. Responsibilities

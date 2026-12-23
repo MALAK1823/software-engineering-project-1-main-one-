@@ -243,6 +243,48 @@ Example:
 - Then the system generates a document containing the required invoice information.
 - The document must be readable and suitable for the company's required signature and stamp process.
 
+**Pending clarification (FR-06 — configurable invoice templates):** The existing US-024 acceptance criteria above cover printable invoice generation. They do **not** establish that template configurability is implemented. The meaning and scope of "configurable invoice templates" remain undefined (configurable elements, document-type differences, permissions/workflow, MVP vs later release). Additional acceptance criteria must be defined only after BK FIRE clarification; no template-configuration capability is assumed.
+
+### Proposed numbering acceptance criteria (FR-06 / BR-INV-03) — Proposed, pending BK FIRE validation
+
+The following criteria are a **proposed AC structure** for existing stories. They do **not** represent BK FIRE approval, do **not** invent numbering rules, and are **not fully testable** until BK FIRE validates the relevant business decisions. Final acceptance of any numbering behavior remains blocked pending BK FIRE confirmation.
+
+**Linked stories:** US-020, US-024 (primary); US-025, US-029, US-034 (related where applicable).
+
+#### US-020 (related) — Invoice number assignment/recording (proposed)
+
+- Given that an invoice is created or reaches the BK FIRE-confirmed numbering event (**assignment timing TBD — pending BK FIRE validation**),
+- When the system handles invoice numbering,
+- Then the system assigns or records a unique invoice number according to the approved numbering convention (format/scope/reset TBD — pending BK FIRE validation).
+- The assigned/recorded number must remain traceable to the invoice record (who/when/what action — audit detail level TBD pending BK FIRE validation).
+
+- Given that a numbering convention/rule has not been confirmed by BK FIRE,
+- When the numbering behavior is reviewed for acceptance,
+- Then this criterion cannot receive final acceptance; the missing business rule must be recorded as a blocking dependency.
+
+#### US-024 (related) — Invoice number on generated document (proposed)
+
+- Given that an invoice has an assigned/recorded official number (per BK FIRE-confirmed rule),
+- When an authorized user generates the printable invoice document,
+- Then the generated document displays that invoice number consistently with the invoice record.
+- Final acceptance is blocked until BK FIRE confirms the numbering convention and document placement/format requirements.
+
+#### US-025 / US-029 (related) — Workflow traceability around numbering (proposed, where applicable)
+
+- Given that an invoice moves through submission/approval/issuance workflow steps,
+- When numbering is assigned or referenced during those steps,
+- Then the system preserves traceability of the numbering event and workflow status according to the confirmed BK FIRE rule.
+- Whether numbering occurs at submission, approval, issuance, or another event is **TBD — pending BK FIRE validation**; this criterion is not fully testable until confirmed.
+
+#### US-034 / cancellation-void context (related) — Credit notes and cancelled/voided references (proposed)
+
+- Given that a credit note is created or an invoice is cancelled/voided under a BK FIRE-confirmed rule,
+- When numbering/reference handling is required,
+- Then the credit note/invoice follows the BK FIRE-approved numbering/reference rule.
+- Interview evidence (reported, not a formally approved detailed rule): BK FIRE indicated corrections/cancellations may be handled via a credit note (*facture d'avoir*) and a new invoice may then be prepared if needed. Proposed system behavior (pending BK FIRE validation): where applicable, a credit note may include a traceable reference/link to the original invoice.
+- Whether such a reference/link is mandatory, whether credit notes use a separate or same sequence, how cancelled/voided numbers are treated (retained/voided/reused — no policy assumed), and the exact reference fields are **TBD — pending BK FIRE validation**.
+- Final acceptance is blocked until BK FIRE confirms cancellation/void and credit-note numbering/reference rules.
+
 ## 9. Invoice Validation Workflow
 
 ### US-025 — Submit invoice for validation
