@@ -74,7 +74,7 @@ Effort is considered when ordering work, but a high-value requirement should not
 | EP-11 | Notifications and Reminders | Could Have | Useful for workflow communication, but notification channels and rules need confirmation. |
 | EP-12 | Dashboard and Essential Monitoring | Must Have | Provides essential visibility over projects, invoices, payments and outstanding balances. |
 | EP-13 | Reports and Search | Should Have | Supports deeper financial monitoring and faster access to information once core data is reliable. |
-| EP-14 | Audit and Traceability | Must Have | Relevant actions and access to sensitive financial information need appropriate traceability. |
+| EP-14 | Audit and Traceability | Must Have | System-level audit traceability for sensitive operations (recording who performed an action, when, what action occurred, and the affected record/relevant changes) is mandatory for MVP. The dedicated user-facing action-history consultation interface (US-044) is a Should enhancement unless BK FIRE confirms otherwise. |
 
 These are preliminary priorities. The final MVP scope must be consistent with available time, dependencies, stakeholder needs and BK FIRE validation.
 
@@ -101,7 +101,8 @@ These are preliminary priorities. The final MVP scope must be consistent with av
 | US-037 to US-039 | Notifications and reminders | Could |
 | US-040 to US-041 | Dashboard and essential financial/project monitoring | Must |
 | US-042 to US-043 | Reports and global search | Should |
-| US-044 to US-045 | Action history and permission enforcement | Must |
+| US-044 | Consult recorded action history (user-facing consultation interface) | Should |
+| US-045 | Permission enforcement / access control according to approved permissions | Must |
 
 ## 6. Dependencies and Recommended Implementation Order
 
@@ -135,7 +136,7 @@ The initial MVP should focus on supporting the essential BK FIRE business flow:
 6. Invoice review and validation.
 7. Printable invoice/PDF generation according to confirmed legal requirements.
 8. Payment recording (outside the platform) and outstanding-balance monitoring.
-9. Essential dashboard visibility and audit traceability.
+9. Essential dashboard visibility and system-level audit traceability. Recording sensitive actions (who, when, what action, affected record/relevant changes) is mandatory for MVP, independently of the US-044 action-history consultation interface.
 
 The MVP should not be considered finalized until the Product Owner has reviewed its scope with BK FIRE and the development team.
 

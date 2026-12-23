@@ -167,6 +167,8 @@ The following roles are considered in the initial analysis:
 
 **Related requirements:** FR-14, FR-15 (FR-14: permissions/settings enforcement; FR-15: history/security/traceability); secondary: cross-cutting requirements in `REQUIREMENTS.md` §5
 
+*Note:* System-level audit traceability (recording who performed a sensitive action, when, what action occurred, and the affected record/relevant changes) is mandatory for MVP per FR-15/MVP scope. US-044 covers a user-facing consultation interface over recorded history; it does not define the underlying mandatory recording mechanism.
+
 | ID | User Story | Priority |
 |---|---|---|
 | US-044 | As an authorized manager, I want to consult the history of relevant actions so that important changes can be traced. | Should |

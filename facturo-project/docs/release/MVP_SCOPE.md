@@ -53,13 +53,19 @@ These functionalities are considered essential for the first usable version.
 | EP-07 | Invoice Validation Workflow | Support invoice review, validation, rejection and correction according to confirmed BK FIRE procedures. |
 | EP-08 | Payment Tracking | Record payments received outside the platform and monitor outstanding balances. |
 | EP-12A | Essential Dashboard and Monitoring | Display essential project and financial indicators. |
-| EP-14 | Audit and Traceability | Track sensitive actions, including who performed an action, when and what changed. |
+| EP-14 | Audit and Traceability | Record and preserve required audit information for sensitive operations, including who performed an action, when, what action occurred, and the affected record/relevant changes. |
 
 **Important business requirement — advance deduction:**
 
 Facturo must support the **automatic deduction of customer advances according to the calculation rule confirmed by BK FIRE** when preparing the relevant invoices.
 
 The exact calculation formula, deduction conditions and applicable cases must be confirmed by BK FIRE before implementation is considered complete.
+
+**Audit traceability clarification (EP-14):**
+
+- **Mandatory for MVP:** system-level audit traceability for sensitive operations (record and preserve who performed an action, when, what action occurred, and the affected record/relevant changes).
+- **US-045 (Must):** permission enforcement / access control according to approved permissions.
+- **US-044 (Should):** dedicated user-facing action-history consultation interface. This interface is not mandatory for MVP unless BK FIRE confirms otherwise; the underlying audit recording remains mandatory regardless.
 
 ### 3.2 Should Have — Important but Not Essential for the First MVP
 
