@@ -1,0 +1,445 @@
+// Prisma schema for Facturo (MVP). 
+// Business-rule-sensitive fields are stored as data/config; unresolved rules are not hardcoded.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleKey {
+  resp
+  prep
+  val
+  chan
+  adm
+}
+
+enum UserStatus {
+  active
+  inactive
+}
+
+enum ProjectStatus {
+  active
+  suspended
+  closed
+}
+
+enum InvoiceType {
+  PROGRESS
+  FINAL
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING_VALIDATION
+  VALIDATED
+  REJECTED
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CHECK
+  CASH
+  OTHER
+}
+
+enum DocumentKind {
+  CONTRACT
+  PV
+  ADMIN_ORDER
+  DELIVERY_NOTE
+  INVOICE_ATTACHMENT
+  SUPPORTING_DOCUMENT
+  OTHER
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  STATUS_CHANGE
+  LOGIN
+  LOGOUT
+  APPROVE
+  REJECT
+  ISSUE
+  PAYMENT
+  UPLOAD
+  DOWNLOAD
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  phone        String?
+  role         RoleKey
+  status       UserStatus @default(active)
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  lastLoginAt  DateTime?
+
+  sessions       Session[]
+  auditLogs      AuditLog[]     @relation("AuditActor")
+  invoicesCreated Invoice[]     @relation("InvoiceCreatedBy")
+  invoicesValidated Invoice[]   @relation("InvoiceValidatedBy")
+  paymentsRecorded Payment[]    @relation("PaymentRecordedBy")
+  documentsUploaded Document[]  @relation("DocumentUploadedBy")
+  advancesCreated Advance[]     @relation("AdvanceCreatedBy")
+  workStatementsCreated WorkStatement[] @relation("WorkStatementCreatedBy")
+  notifications  Notification[]
+  remindersCreated Reminder[] @relation("ReminderCreatedBy")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  ip        String?
+  userAgent String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  city      String?
+  address   String?
+  contact   String?
+  email     String?
+  phone     String?
+  nif       String?
+  nis       String?
+  rc        String?
+  ai        String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects  Project[]
+  invoices  Invoice[]
+  documents Document[]
+  advances  Advance[]
+
+  @@index([name])
+}
+
+model Project {
+  id            String        @id @default(cuid())
+  clientId      String
+  name          String
+  reference     String?
+  location      String?
+  contractType  String?
+  contractRef   String?
+  contractDate  DateTime?
+  orderNumber   String?
+  amountHt      Decimal       @db.Decimal(14, 2)
+  startDate     DateTime?
+  endDate       DateTime?
+  delay         String?
+  status        ProjectStatus @default(active)
+  progressPct   Decimal       @default(0) @db.Decimal(5, 2)
+  paymentTerms  String?
+  milestones    String?
+  advancePct    Decimal?      @db.Decimal(5, 2)
+  advanceMode   String?       // configurable: percent/fixed/etc.
+  advanceFixed  Decimal?      @db.Decimal(14, 2)
+  retentionEnabled Boolean    @default(false)
+  retentionPct  Decimal?      @db.Decimal(5, 2)
+  stampEnabled  Boolean       @default(false)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  workStatements WorkStatement[]
+  invoices      Invoice[]
+  advances      Advance[]
+  documents     Document[]
+  auditLogs     AuditLog[]
+
+  @@index([clientId])
+  @@index([status])
+}
+
+model WorkStatement {
+  id          String   @id @default(cuid())
+  projectId   String
+  label       String
+  periodStart DateTime?
+  periodEnd   DateTime?
+  progressPct Decimal? @db.Decimal(5, 2)
+  amountHt    Decimal? @db.Decimal(14, 2)
+  notes       String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User?   @relation("WorkStatementCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  invoices  Invoice[]
+  documents Document[]
+
+  @@index([projectId])
+}
+
+model Advance {
+  id          String   @id @default(cuid())
+  clientId    String
+  projectId   String
+  amount      Decimal  @db.Decimal(14, 2)
+  date        DateTime
+  reference   String?
+  note        String?
+  recoveredAmount Decimal @default(0) @db.Decimal(14, 2) // computed/cached; source of truth is recovery applications when used
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  client    Client  @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdBy User?   @relation("AdvanceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  recoveryApplications AdvanceRecovery[]
+
+  @@index([clientId])
+  @@index([projectId])
+}
+
+model AdvanceRecovery {
+  id        String   @id @default(cuid())
+  advanceId String
+  invoiceId String
+  amount    Decimal  @db.Decimal(14, 2)
+  createdAt DateTime @default(now())
+
+  advance Advance @relation(fields: [advanceId], references: [id], onDelete: Cascade)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([advanceId, invoiceId])
+  @@index([invoiceId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  publicNumber   String?       @unique // assigned when issued/validated per configured rule; null for drafts
+  type           InvoiceType
+  status         InvoiceStatus @default(DRAFT)
+  clientId       String
+  projectId      String
+  workStatementId String?
+  issueDate      DateTime?
+  dueDate        DateTime?
+  object         String?
+  notes          String?
+
+  // configurable business parameters (no invented legal defaults)
+  currency       String        @default("DZD")
+  tvaRate        Decimal?      @db.Decimal(5, 2)
+  discountRate   Decimal?      @db.Decimal(5, 2)
+  stampAmount    Decimal?      @db.Decimal(14, 2)
+  retentionRate  Decimal?      @db.Decimal(5, 2)
+  advanceRecoveryAmount Decimal? @db.Decimal(14, 2) // provisional/configurable application amount
+  advanceRecoveryMode   String?  // documents how amount was determined (configurable)
+
+  subtotalHt     Decimal       @default(0) @db.Decimal(14, 2)
+  discountAmount Decimal       @default(0) @db.Decimal(14, 2)
+  netHt          Decimal       @default(0) @db.Decimal(14, 2)
+  tvaAmount      Decimal       @default(0) @db.Decimal(14, 2)
+  totalTtc       Decimal       @default(0) @db.Decimal(14, 2)
+  netToPay       Decimal       @default(0) @db.Decimal(14, 2)
+
+  createdById    String?
+  validatedById  String?
+  rejectionReason String?
+  validatedAt    DateTime?
+  issuedAt       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  project       Project       @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  workStatement WorkStatement? @relation(fields: [workStatementId], references: [id], onDelete: SetNull)
+  createdBy     User?         @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  validatedBy   User?         @relation("InvoiceValidatedBy", fields: [validatedById], references: [id], onDelete: SetNull)
+  lines         InvoiceLine[]
+  payments      Payment[]
+  documents     Document[]
+  creditNotes   CreditNote[]
+  advanceRecoveries AdvanceRecovery[]
+  statusHistory InvoiceStatusHistory[]
+  reminders      Reminder[]
+
+  @@index([clientId])
+  @@index([projectId])
+  @@index([status])
+  @@index([type])
+}
+
+model InvoiceLine {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  position    Int
+  designation String
+  unit        String?
+  quantity    Decimal @db.Decimal(14, 3)
+  unitPrice   Decimal @db.Decimal(14, 2)
+  total       Decimal @db.Decimal(14, 2)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model InvoiceStatusHistory {
+  id         String        @id @default(cuid())
+  invoiceId  String
+  fromStatus InvoiceStatus?
+  toStatus   InvoiceStatus
+  reason     String?
+  actorId    String?
+  createdAt  DateTime      @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  invoiceId   String
+  amount      Decimal       @db.Decimal(14, 2)
+  paidAt      DateTime
+  method      PaymentMethod @default(BANK_TRANSFER)
+  reference   String?
+  note        String?
+  recordedById String?
+  createdAt   DateTime      @default(now())
+
+  invoice    Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  recordedBy User?   @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
+  @@index([paidAt])
+}
+
+model CreditNote {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  number      String?  @unique
+  amount      Decimal  @db.Decimal(14, 2)
+  reason      String?
+  status      String   @default("DRAFT") // draft/issued/cancelled - simple pending business confirmation
+  issueDate   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+}
+
+model Document {
+  id           String       @id @default(cuid())
+  kind         DocumentKind @default(OTHER)
+  name         String
+  originalName String
+  mimeType     String
+  size         Int
+  storagePath  String
+  clientId     String?
+  projectId    String?
+  invoiceId    String?
+  workStatementId String?
+  uploadedById String?
+  createdAt    DateTime     @default(now())
+
+  client    Client?   @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  project   Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  invoice   Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  workStatement WorkStatement? @relation(fields: [workStatementId], references: [id], onDelete: SetNull)
+  uploadedBy User?    @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([clientId])
+  @@index([projectId])
+  @@index([invoiceId])
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  userId     String?
+  role       RoleKey?
+  title      String
+  message    String
+  entityType String?
+  entityId   String?
+  readAt     DateTime?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([role])
+  @@index([createdAt])
+}
+
+model Reminder {
+  id         String   @id @default(cuid())
+  invoiceId  String
+  kind       String   @default("MANUAL")
+  periodKey  String
+  note       String?
+  createdById String?
+  createdAt  DateTime @default(now())
+
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  createdBy User?   @relation("ReminderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([invoiceId, kind, periodKey])
+  @@index([invoiceId, createdAt])
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  actorRole  RoleKey?
+  action     AuditAction
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime    @default(now())
+  projectId  String?
+
+  actor   User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
