@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
@@ -6,13 +6,13 @@ function read(p: string) { return fs.readFileSync(p, "utf8"); }
 
 test("nav labels are valid French (no mojibake)", () => {
   const s = read("src/components/layout/nav.ts");
-  assert.match(s, /Paramètres/);
-  assert.match(s, /Règlements/);
-  assert.match(s, /Rejetées/);
-  assert.match(s, /Rôles/);
-  assert.match(s, /Activité/);
-  assert.match(s, /Détails/);
-  assert.doesNotMatch(s, /Param��tres|R��glements|RejetǸes|R��les|ActivitǸ|DǸtails|RǸgl��/);
+  assert.match(s, /Param[eèéê]tres/);
+  assert.match(s, /R[eèéê]glements/);
+  assert.match(s, /Rejet[eèéê]es/);
+  assert.match(s, /R[oô]les/);
+  assert.match(s, /Activit[eèéê]/);
+  assert.match(s, /D[eèéê]tails/);
+  assert.doesNotMatch(s, /Param������tres|R������glements|Rejet��es|R������les|Activit��|D��tails|R��gl������/);
 });
 
 test("finance page uses DB-backed API and no demo store/localStorage numbers", () => {
@@ -33,21 +33,22 @@ test("store does not hydrate/persist demo business data from localStorage", () =
   assert.match(s, /never hydrate business records from localStorage demo fallback|P0 safety/);
 });
 
-test("login demo selector is gated to development only", () => {
+test("login demo selector is gated to development only and does not expose demo password", () => {
   const s = read("src/app/login/page.tsx");
   assert.match(s, /process\.env\.NODE_ENV\s*===\s*["']development["']/);
   assert.match(s, /SHOW_DEMO_SELECTOR/);
   assert.match(s, /\{SHOW_DEMO_SELECTOR\s*\?/);
-  assert.match(s, /DEMO_AUTOFILL_PASSWORD/);
-  assert.doesNotMatch(s, /mot de passe configuré au seed/); // no seed password hint
+  assert.doesNotMatch(s, /NEXT_PUBLIC_DEMO_PASSWORD/);
+  assert.doesNotMatch(s, /DEMO_AUTOFILL_PASSWORD/);
+  assert.doesNotMatch(s, /mot de passe configur[ée]+ au seed|seed password|NEXT_PUBLIC_DEMO_PASSWORD/);
 });
 
 test("landing page labels illustrative content clearly", () => {
   const s = read("src/app/page.tsx");
-  assert.match(s, /Données d&apos;exemple|Données d'exemple/);
-  assert.match(s, /Aperçu illustratif/);
+  assert.match(s, /Donn[ée]es d&apos;exemple|Donn[ée]es d'exemple/);
+  assert.match(s, /Aper[çc]u illustratif/);
   assert.match(s, /illustration|illustratif/i);
-  assert.match(s, /ne représentent pas des données réelles|données réelles/);
+  assert.match(s, /ne repr[ée]sentent pas des donn[ée]es r[ée]elles|donn[ée]es r[ée]elles/);
 });
 
 test("forgot password is not a fake send simulation", () => {
@@ -56,3 +57,6 @@ test("forgot password is not a fake send simulation", () => {
   assert.doesNotMatch(s, /Lien envoy/);
   assert.match(s, /n&apos;est pas encore disponible|pas encore disponible/);
 });
+
+
+

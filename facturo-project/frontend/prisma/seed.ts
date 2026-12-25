@@ -1,73 +1,77 @@
-﻿import { PrismaClient, RoleKey } from "@prisma/client";
-import { hash } from "@node-rs/argon2";
+﻿import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient();
+type SeedPrisma = {
+  appSetting: {
+    upsert: (args: { where: { key: string }; update: {}; create: { key: string; value: any } }) => Promise<unknown>;
+  };
+  $disconnect: () => Promise<unknown>;
+};
 
-async function main() {
-  const email = (process.env.BOOTSTRAP_ADMIN_EMAIL || "admin@bkfire.dz").toLowerCase();
-  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD || "ChangeMe123!";
-  const name = process.env.BOOTSTRAP_ADMIN_NAME || "Administrateur BK FIRE";
-
-  const passwordHash = await hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
-
-  const admin = await prisma.user.upsert({
-    where: { email },
-    update: { name },
-    create: {
-      email,
-      name,
-      role: RoleKey.adm,
-      status: "active",
-      passwordHash,
-    },
+function assertNoUserProvisioningEnv(envSource: Record<string, string | undefined> = process.env) {
+  const blocked = [
+    "BOOTSTRAP_ADMIN_EMAIL",
+    "BOOTSTRAP_ADMIN_NAME",
+    "BOOTSTRAP_ADMIN_PASSWORD",
+    "SEED_DEMO_USERS",
+    "SEED_DEMO_PASSWORD",
+  ].filter((name) => {
+    const value = envSource[name];
+    return typeof value === "string" && value.trim() !== "";
   });
 
-  // Default demo users (development only) - passwords must be changed.
-  const demoUsers: Array<{ email: string; name: string; role: RoleKey; phone?: string }> = [
-    { email: "responsable@bkfire.dz", name: "Karim Benali", role: RoleKey.resp, phone: "0555 10 20 30" },
-    { email: "preparateur@bkfire.dz", name: "Samir Hadj", role: RoleKey.prep, phone: "0555 11 22 33" },
-    { email: "validateur@bkfire.dz", name: "Nadia Kaci", role: RoleKey.val, phone: "0555 44 55 66" },
-    { email: "chantier@bkfire.dz", name: "Omar Mansour", role: RoleKey.chan, phone: "0555 77 88 99" },
-  ];
-
-  for (const u of demoUsers) {
-    await prisma.user.upsert({
-      where: { email: u.email },
-      update: { name: u.name, role: u.role, phone: u.phone },
-      create: {
-        email: u.email,
-        name: u.name,
-        role: u.role,
-        phone: u.phone,
-        status: "active",
-        passwordHash,
-      },
-    });
+  if (blocked.length > 0) {
+    throw new Error(
+      "Seed refused: ordinary db:seed cannot create or update users. " +
+      "Use the dedicated one-time `npm run bootstrap:admin` command for the first administrator. " +
+      "Demo/user provisioning is not performed by db:seed. " +
+      `Remove user-provisioning env var(s): ${blocked.join(", ")}.`,
+    );
   }
+}
 
-  // Default app settings (configurable; no invented legal/business values)
-  const defaults: Array<{ key: string; value: unknown }> = [
+export function getDefaultAppSettings(): Array<{ key: string; value: unknown }> {
+  return [
     { key: "company", value: { name: "BK FIRE", address: "", phone: "", email: "", rc: "", nif: "", ai: "", nis: "", rib: "" } },
-    { key: "invoice_numbering", value: { prefix: "FAC", format: "{prefix}-{year}-{seq}", nextSeq: 1, seqPadding: 4, yearlyReset: true, assignmentTiming: "ON_ISSUE", notes: "Provisional config — pending BK FIRE validation (FR-10/BR-INV-03)." } },
+    { key: "invoice_numbering", value: { prefix: "FAC", format: "{prefix}-{year}-{seq}", nextSeq: 1, seqPadding: 4, yearlyReset: true, assignmentTiming: "ON_ISSUE", notes: "Provisional config - pending BK FIRE validation (FR-10/BR-INV-03)." } },
     { key: "invoice_defaults", value: { currency: "DZD", tvaRate: null, stampEnabled: false, stampAmount: null, retentionEnabled: false, retentionRate: null, advanceRecoveryMode: "manual", notes: "No tax/stamp/retention/legal defaults invented; configure per BK FIRE validation." } },
     { key: "notifications", value: { channels: ["in_app"], dueSoonDays: 7, overdueEnabled: true } },
-    { key: "approval_policy", value: { selfApprovalAllowed: false, notes: "Provisional control only — NOT BK FIRE-confirmed. Do not treat as approved SoD/approval hierarchy." } },
+    { key: "approval_policy", value: { selfApprovalAllowed: false, notes: "Provisional control only - NOT BK FIRE-confirmed. Do not treat as approved SoD/approval hierarchy." } },
   ];
+}
 
-  for (const s of defaults) {
+export async function seedDefaultSettings(prisma: SeedPrisma) {
+  for (const s of getDefaultAppSettings()) {
     await prisma.appSetting.upsert({
       where: { key: s.key },
       update: {},
       create: { key: s.key, value: s.value as any },
     });
   }
-
-  console.log("Seed complete. Admin:", admin.email);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-}).finally(async () => {
-  await prisma.$disconnect();
-});
+export async function runSeed(prisma: SeedPrisma, envSource: Record<string, string | undefined> = process.env) {
+  // Safe by default: settings only. User creation is handled by the dedicated bootstrap command.
+  assertNoUserProvisioningEnv(envSource);
+  await seedDefaultSettings(prisma);
+  return { seededSettings: true, createdUsers: false as const };
+}
+
+async function main() {
+  const prisma = new PrismaClient();
+  try {
+    await runSeed(prisma, process.env);
+    console.log("Seed complete: default app settings ensured. No users were created or updated.");
+  } finally {
+    await prisma.$disconnect().catch(() => undefined);
+  }
+}
+
+const isDirectRun = Boolean(process.argv[1] && /[\\/]seed\.(ts|js|mjs|cjs)$/.test(process.argv[1]));
+if (isDirectRun) {
+  main().catch((e) => {
+    const message = e instanceof Error ? e.message : "Seed failed.";
+    console.error(message);
+    process.exit(1);
+  });
+}
+

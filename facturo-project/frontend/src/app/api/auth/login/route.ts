@@ -6,6 +6,7 @@ import { createSession, setSessionCookie } from "@/lib/server/auth";
 import { ok, fail, readJson, ApiError } from "@/lib/server/api";
 import { auditLog } from "@/lib/server/audit";
 import { getIp } from "@/lib/server/request";
+import { consumeLoginRateLimit } from "@/lib/server/rate-limit";
 
 const schema = z.object({
   email: z.string().email(),
@@ -16,6 +17,14 @@ export async function POST(req: NextRequest) {
   try {
     const body = schema.parse(await readJson(req));
     const email = body.email.trim().toLowerCase();
+
+    const rate = await consumeLoginRateLimit({ ip: getIp(req), email });
+    if (!rate.ok) {
+      const res = fail(new ApiError(429, "RATE_LIMITED", "Trop de tentatives de connexion. Réessayez plus tard."));
+      res.headers.set("Retry-After", String(rate.retryAfterSeconds));
+      return res;
+    }
+
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user || user.status !== "active") {
       throw new ApiError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
