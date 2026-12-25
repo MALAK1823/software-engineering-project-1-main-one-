@@ -33,4 +33,6 @@ storage/
 *.dump
 *.bak
 *.backup
+# Allow Prisma migration SQL files to be tracked (narrow exception).
+!prisma/migrations/*/migration.sql
 .neon

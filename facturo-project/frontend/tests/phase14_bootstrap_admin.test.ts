@@ -386,3 +386,10 @@ test("bootstrap target guard errors do not leak connection string secrets", asyn
   }
 });
 
+
+test("user creation API uses shared min-12 password policy (no min-8)", () => {
+  const src = read("src/app/api/users/route.ts");
+  assert.match(src, /ADMIN_PASSWORD_MIN_LENGTH/);
+  assert.match(src, /password:\s*z\.string\(\)\.min\(ADMIN_PASSWORD_MIN_LENGTH\)/);
+  assert.doesNotMatch(src, /password:\s*z\.string\(\)\.min\(8\)/);
+});

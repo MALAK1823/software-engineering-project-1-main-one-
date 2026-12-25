@@ -5,13 +5,14 @@ import { requireApiUser, getIp } from "@/lib/server/request";
 import { hashPassword } from "@/lib/server/password";
 import { auditLog } from "@/lib/server/audit";
 import { z } from "zod";
+import { ADMIN_PASSWORD_MIN_LENGTH } from "@/lib/server/bootstrap-admin";
 
 const createSchema = z.object({
   email: z.string().email(),
   name: z.string().trim().min(2),
   phone: z.string().trim().optional().nullable(),
   role: z.enum(["resp","prep","val","chan","adm"]),
-  password: z.string().min(8),
+  password: z.string().min(ADMIN_PASSWORD_MIN_LENGTH),
 });
 
 export async function GET(req: NextRequest) {

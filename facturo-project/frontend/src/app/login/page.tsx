@@ -15,7 +15,6 @@ const DEV_USERS = [
 ];
 
 const SHOW_DEMO_SELECTOR = process.env.NODE_ENV === "development";
-const DEMO_AUTOFILL_PASSWORD = process.env.NODE_ENV === "development" ? (process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "") : "";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -180,7 +179,7 @@ export default function LoginPage() {
                   const value = e.target.value;
                   setDemo(value);
                   setEmail(value);
-                  setPassword(value ? DEMO_AUTOFILL_PASSWORD : "");
+                  setPassword("");
                 }}
               >
                 <option value="">Choisir un compte de démonstration</option>
